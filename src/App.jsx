@@ -327,3 +327,4 @@ function App() {
 }
 
 export default App
+// Add responsive timer helper comment
