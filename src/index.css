@@ -29,6 +29,16 @@
   --transition-smooth: 300ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+.dark-mode {
+  --color-bg: #1a1614;
+  --color-surface: #2a2421;
+  --color-text-primary: #f5f3f0;
+  --color-text-secondary: #c4bfba;
+  --color-text-tertiary: #8a8481;
+  --color-border: #3a3431;
+  --color-border-strong: #4a4441;
+}
+
 * {
   margin: 0;
   padding: 0;

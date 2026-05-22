@@ -19,6 +19,8 @@ function App() {
   const [state, setState] = useState(STATES.IDLE)
   const [timeLeft, setTimeLeft] = useState(focusDuration * 60)
   const [history, setHistory] = useState([])
+  const [soundEnabled, setSoundEnabled] = useState(true)
+  const [darkMode, setDarkMode] = useState(false)
   
   const intervalRef = useRef(null)
   const audioRef = useRef(null)
@@ -126,7 +128,7 @@ function App() {
   }, [focusDuration, breakDuration, mode, state])
   
   const handleCycleComplete = () => {
-    if (audioRef.current) {
+    if (soundEnabled && audioRef.current) {
       audioRef.current.play().catch(() => {})
     }
     
@@ -161,6 +163,23 @@ function App() {
     setTimeLeft(mode === MODES.FOCUS ? focusDuration * 60 : breakDuration * 60)
   }
   
+  const applyPreset = (focus, breakTime) => {
+    if (state !== STATES.IDLE) return
+    setFocusDuration(focus)
+    setBreakDuration(breakTime)
+  }
+  
+  const toggleDarkMode = () => setDarkMode(!darkMode)
+  const toggleSound = () => setSoundEnabled(!soundEnabled)
+  
+  const calculateStats = () => {
+    const totalMinutes = history.reduce((sum, s) => sum + s.duration, 0)
+    const totalSessions = history.length
+    return { totalMinutes, totalSessions }
+  }
+  
+  const stats = calculateStats()
+  
   const formatTime = (seconds) => {
     const mins = Math.floor(seconds / 60)
     const secs = seconds % 60
@@ -172,7 +191,7 @@ function App() {
     : ((breakDuration * 60 - timeLeft) / (breakDuration * 60)) * 100
 
   return (
-    <div className={`app ${mode}`}>
+    <div className={`app ${mode} ${darkMode ? 'dark-mode' : ''}`}>
       <div className="container">
         <header className="header">
           <h1 className="title">Pomodoro</h1>
@@ -249,6 +268,44 @@ function App() {
           </div>
         </div>
 
+        <div className="controls-section">
+          <div className="presets">
+            <h3 className="controls-title">Quick Presets</h3>
+            <div className="preset-buttons">
+              <button 
+                className="btn btn-preset" 
+                onClick={() => applyPreset(25, 5)}
+                disabled={state !== STATES.IDLE}
+              >
+                Classic (25/5)
+              </button>
+              <button 
+                className="btn btn-preset" 
+                onClick={() => applyPreset(50, 10)}
+                disabled={state !== STATES.IDLE}
+              >
+                Extended (50/10)
+              </button>
+              <button 
+                className="btn btn-preset" 
+                onClick={() => applyPreset(90, 15)}
+                disabled={state !== STATES.IDLE}
+              >
+                Deep Work (90/15)
+              </button>
+            </div>
+          </div>
+          
+          <div className="toggles">
+            <button className="toggle-btn" onClick={toggleDarkMode} aria-label="Toggle dark mode">
+              {darkMode ? '☀️' : '🌙'} {darkMode ? 'Light' : 'Dark'} Mode
+            </button>
+            <button className="toggle-btn" onClick={toggleSound} aria-label="Toggle sound">
+              {soundEnabled ? '🔊' : '🔇'} Sound {soundEnabled ? 'On' : 'Off'}
+            </button>
+          </div>
+        </div>
+
         <div className="settings-section">
           <h2 className="section-title">Settings</h2>
           <div className="settings-grid">
@@ -311,7 +368,12 @@ function App() {
           
           {history.length > 0 && (
             <div className="history-summary">
-              <strong>{history.length}</strong> session{history.length !== 1 ? 's' : ''} completed today
+              <div className="stat-item">
+                <strong>{history.length}</strong> session{history.length !== 1 ? 's' : ''}
+              </div>
+              <div className="stat-item">
+                <strong>{stats.totalMinutes}</strong> min total
+              </div>
             </div>
           )}
         </div>
